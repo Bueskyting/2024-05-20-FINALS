@@ -20,6 +20,14 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
+// Every field in this API is text. Anything else (numbers, objects) would crash the
+// handlers or reach MongoDB as a query operator.
+app.use((req, res, next) => {
+    const valid = Object.values(req.body || {}).every((value) => typeof value === 'string')
+    if (!valid) return res.status(400).json({ message: 'All fields must be text' })
+    next()
+})
+
 app.use('/api/auth', authRoutes)
 app.use('/api/questions', questionRoutes)
 app.use('/api/answers', answerRoutes)
